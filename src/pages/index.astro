@@ -1,1019 +1,364 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
-const services = [
+const EMAIL = 'dimasputranugrh@gmail.com';
+const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
+
+const problems = [
+	['The business runs on spreadsheets and WhatsApp.', 'Orders, stock, and follow-ups live in five places. I map how work actually moves, then decide with you what deserves a proper system and what can stay a spreadsheet.'],
+	['You have a vendor quote and no way to judge it.', 'I read the proposal, ask the questions a vendor hopes you will not ask, and tell you plainly whether the price and the scope make sense.'],
+	['Your tools do not talk to each other.', 'Website, cashier, accounting, and chat all hold a piece of the truth. I connect them so the same number shows up everywhere.'],
+	['You want to use AI and do not know where it pays off.', 'Most of the value is in boring places: answering repeat questions from your own documents, drafting replies, cleaning data. I start there.'],
+];
+
+const groups = [
 	{
-		k: 'Discovery & architecture',
-		v: 'Scope, data model, integration map, and the risks that surface six weeks after kickoff. Written down before anyone opens an editor.',
-		o: 'Technical brief · data model · delivery plan',
+		name: 'Advise',
+		lead: 'Before money is spent.',
+		items: [
+			['IT assessment & roadmap', 'What you run today, where it leaks time or money, and a sequenced plan for the next 12 months.'],
+			['Software & vendor selection', 'Build, buy, or keep. Shortlists, demos, and a written recommendation you can show your partners.'],
+			['Architecture review', 'A second opinion on an existing system: risks, cost of running it, and what to fix first.'],
+		],
 	},
 	{
-		k: 'Company website',
-		v: 'Profile, catalogue, or landing page that loads fast, reads well on a phone, and can be edited by staff without calling a developer.',
-		o: 'Marketing site · CMS · analytics · SEO basics',
+		name: 'Build',
+		lead: 'When the answer is software.',
+		items: [
+			['Company website', 'Fast on a phone, editable by your staff, set up to bring in enquiries.'],
+			['CRM, POS & inventory', 'Leads, pipeline, cashier, stock, and daily close, shaped around how your team already works.'],
+			['Business applications', 'HRIS and payroll, booking, invoicing, clinic and workshop records, membership.'],
+		],
 	},
 	{
-		k: 'CRM',
-		v: 'Leads, pipeline stages, follow-up reminders, and a record of every conversation. Built around how the sales team already works, not the other way round.',
-		o: 'Lead intake · pipeline · tasks · reporting',
-	},
-	{
-		k: 'POS & inventory',
-		v: 'Cashier screen, stock movements, receipts, and daily close. Works on a cheap tablet, survives a dropped connection.',
-		o: 'Sales · stock · receipts · shift report',
-	},
-	{
-		k: 'Business apps',
-		v: 'HRIS and payroll, booking and scheduling, LMS, invoicing, clinic and workshop records. The system a business keeps in spreadsheets until it hurts.',
-		o: 'Roles and access · approvals · exports',
-	},
-	{
-		k: 'AI assistants',
-		v: 'An assistant that answers from the company’s own documents, drafts replies, and hands over to a human when it is unsure instead of inventing an answer.',
-		o: 'Document search · drafting · human handover',
-	},
-	{
-		k: 'Automation & integration',
-		v: 'WhatsApp and Telegram bots, scheduled jobs, API plumbing between tools that were never meant to talk, and the reporting that should never need a human.',
-		o: 'Running jobs · alerting · runbook',
-	},
-	{
-		k: 'Data & reporting',
-		v: 'One source of truth, refreshed on schedule, with access rules that hold. Numbers you can defend in a meeting.',
-		o: 'Pipelines · reporting surface · access rules',
+		name: 'Automate & run',
+		lead: 'After launch, so it keeps working.',
+		items: [
+			['Integration & automation', 'WhatsApp and Telegram bots, payment integration, scheduled jobs, API connections between tools.'],
+			['AI assistants', 'Answers from your own documents, hands over to a person when it is unsure.'],
+			['Data, reporting & support', 'One source of numbers, refreshed on schedule, plus a monthly support arrangement.'],
+		],
 	},
 ];
 
-const also = [
-	'Company profile',
-	'Online store',
-	'Booking & reservations',
-	'HRIS & payroll',
-	'Attendance',
-	'Invoicing',
-	'Helpdesk',
-	'LMS',
-	'Clinic records',
-	'Inventory',
-	'Membership',
-	'Fleet & delivery',
-	'Document management',
-	'WhatsApp bot',
-	'Telegram bot',
-	'Payment integration',
+const models = [
+	['Assessment', '1–2 weeks', 'A written report: current state, risks, options with rough costs, and a recommended order of work. Useful on its own, even if you build with someone else.'],
+	['Fixed-scope project', 'Weeks to a few months', 'Scope, price, and timeline agreed in writing before work starts. A working staging link in the first week, reviews every week.'],
+	['Monthly retainer', 'Ongoing', 'A set number of hours each month for support, small changes, and advice. Cancel with a month’s notice.'],
 ];
 
-const steps = [
-	['Brief', 'The problem in plain words. What breaks today, what has to be true once it is fixed.'],
-	['Assess', 'Constraints, existing systems, risk. A written scope before any code moves.'],
-	['Build', 'Short cycles, a staging link in week one, one review thread per milestone.'],
-	['Handover', 'Code, credentials, and documentation move to the owner. Support window in writing.'],
+const cases = [
+	{
+		tag: 'Trading desk',
+		title: 'Analysis terminal for a discretionary trader',
+		problem: 'Market data, key price levels, and pre-trade checks were spread across several apps and notes.',
+		work: 'One panel with live data, structure levels, and a checklist before each trade. Order execution deliberately stays manual.',
+	},
+	{
+		tag: 'Research',
+		title: 'Overnight research agent for equity markets',
+		problem: 'Preparing for the market open meant hours of collecting and reading data every morning.',
+		work: 'A scheduled job pulls the data overnight, scores it, and writes a short brief that is ready before the open.',
+	},
+	{
+		tag: 'Media',
+		title: 'Around-the-clock video production pipeline',
+		problem: 'A growing channel needed a steady publishing schedule without a growing production team.',
+		work: 'Automated rendering, voice, subtitles, and publishing for a channel of about 25,000 subscribers.',
+	},
 ];
 
-const work = [
-	['Terminal', 'Analysis terminal for a discretionary trader', 'Live market data, structure levels, and pre-trade checks in one panel. Execution stays human.'],
-	['Automation', 'Research agent for equity markets', 'Nightly data pull, scoring, and a written brief before the open.'],
-	['Pipeline', '24/7 media render pipeline', 'Rendering, voice synthesis, subtitles, and publishing for a channel at 25,000 subscribers.'],
-	['Delivery', 'Client-facing web builds', 'Landing pages, catalogues, and internal tools on fixed scope.'],
-];
-
-const stack = ['TypeScript', 'React', 'Next.js', 'Astro', 'Node', 'Python', 'PostgreSQL', 'Docker', 'Linux'];
-
-const spec = [
-	['Scope', 'Fixed, agreed in writing'],
-	['Cadence', 'Weekly build reviews'],
-	['Handover', 'Code, access, docs'],
-	['Timezone', 'WIB, GMT+7'],
+const faqs = [
+	['Do you work with small businesses?', 'Yes. Most of the work is for owner-run companies and small teams that have outgrown spreadsheets but do not need an agency.'],
+	['Who owns the code and the accounts?', 'You do. At handover you receive the source code, the credentials, and written documentation. Nothing is held back as leverage.'],
+	['Will you tell me if I do not need new software?', 'Yes. Sometimes the right answer is a settings change, an off-the-shelf tool, or a better spreadsheet. The assessment says so.'],
+	['Where are you based?', 'Jakarta, working on WIB (GMT+7). Most work is remote; on-site visits can be arranged.'],
 ];
 ---
 
 <Layout
-	title="MIDS CONS — IT consulting and digital delivery"
-	description="Independent IT consultancy. Discovery, product engineering, automation, and data delivery. One engineer, direct, fixed scope."
+	title="MIDS Consulting — IT consultant for growing businesses"
+	description="Independent IT consultant in Jakarta. Assessments and roadmaps, software and vendor selection, and delivery of websites, CRM, POS, business apps, automation, and AI assistants."
 	theme="light"
 >
 	<div class="site">
-		<a
-			class="skip focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:border focus:border-white focus:bg-black focus:px-4 focus:py-2 focus:text-sm"
-			href="#main">Skip to content</a
-		>
+		<a class="skip" href="#main">Skip to content</a>
 
-		<div class="utility">
-			<div class="wrap utility-inner">
-				<span>MIDS CONS</span>
-				<span class="utility-mid">Independent IT consultancy · Jakarta / remote</span>
-				<span class="utility-clock">WIB <span data-clock>--:--</span></span>
-			</div>
-		</div>
-
-		<header class="bar" data-header>
-			<div class="wrap bar-inner">
-				<a class="mark" href="/" aria-label="MIDS CONS, home">
-					<span class="mark-block" aria-hidden="true"></span>
-					<span class="mark-text">MIDS<span class="accent">//</span>CONS</span>
-				</a>
-
-				<nav class="nav" aria-label="Main navigation">
+		<header class="top">
+			<div class="wrap top-in">
+				<a class="brand" href="/" aria-label="MIDS Consulting, home">MIDS <span>Consulting</span></a>
+				<nav aria-label="Main navigation">
 					<a href="#services">Services</a>
-					<a href="#approach">Approach</a>
+					<a href="#engagements">How we work</a>
 					<a href="#work">Work</a>
-					<a href="#contact">Contact</a>
-					<a class="nav-aux" href="/dimas-profile">Profile</a>
+					<a href="#faq">FAQ</a>
 				</nav>
-
-				<div class="bar-actions">
-					<button class="ghost-btn square" type="button" data-theme-toggle aria-label="Switch theme">
-						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" class="theme-icon">
-							<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
-							<path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"></path>
-						</svg>
-					</button>
-					<a class="solid-btn" href="mailto:dimasputranugrh@gmail.com?subject=Project%20brief"
-						>Start a brief<span class="arr" aria-hidden="true">→</span></a
-					>
-				</div>
+				<a class="btn btn-sm" href={mail('Consultation request')}>Book a call</a>
 			</div>
 		</header>
 
 		<main id="main">
-			<section class="hero">
-				<div class="wrap hero-grid">
-					<div class="hero-copy">
-						<p class="status" data-reveal="up">
-							<span class="pulse" aria-hidden="true"></span>Available for new engagements
-						</p>
-
-						<h1 class="hero-title" data-reveal="up" style="--d: 60ms">
-							Software that holds up in production.
-						</h1>
-
-						<p class="hero-sub" data-reveal="up" style="--d: 120ms">
-							I design and build the systems small teams actually run on: internal tools, integrations, automation,
-							and the data plumbing underneath. One engineer, direct, no account layer between us.
-						</p>
-
-						<div class="cta-row" data-reveal="up" style="--d: 180ms">
-							<a class="solid-btn" href="mailto:dimasputranugrh@gmail.com?subject=Project%20brief"
-								>Send a brief<span class="arr" aria-hidden="true">→</span></a
-							>
-							<a class="ghost-btn" href="#approach">How it runs</a>
-						</div>
+			<section class="hero wrap">
+				<p class="kicker">Independent IT consultant · Jakarta</p>
+				<h1>Clear technology decisions for businesses that have outgrown spreadsheets.</h1>
+				<div class="hero-foot">
+					<p class="lede">
+						I help owners and operations teams decide what to build, what to buy, and what to fix, and then I
+						deliver it. One consultant from the first conversation to the handover, so nothing gets lost between a
+						salesperson and a developer.
+					</p>
+					<div class="hero-cta">
+						<a class="btn" href={mail('Consultation request')}>Book a 30-minute call</a>
+						<a class="link" href="#services">See services</a>
+						<p class="small">Free first call. Reply within one business day.</p>
 					</div>
-
-					<aside class="spec" data-reveal="up" style="--d: 240ms" aria-label="Engagement terms">
-						<div class="spec-head">
-							<span>Engagement</span>
-							<span class="spec-id">SPEC 01</span>
-						</div>
-						<dl>
-							{spec.map(([k, v]) => (
-								<div class="spec-row">
-									<dt>{k}</dt>
-									<dd>{v}</dd>
-								</div>
-							))}
-						</dl>
-						<div class="spec-foot">
-							<span class="dot" aria-hidden="true"></span>
-							Reply within one business day
-						</div>
-					</aside>
 				</div>
 			</section>
 
-			<section id="services" class="band">
-				<div class="wrap">
-					<div class="band-head" data-reveal="up">
-						<h2 class="band-title">Services</h2>
-						<p class="band-note">Websites, CRM, POS, business apps. Scope agreed before work starts.</p>
-					</div>
+			<section class="sec wrap" aria-labelledby="h-problems">
+				<h2 id="h-problems" class="sec-title">Where I usually come in</h2>
+				<div class="problems">
+					{problems.map(([q, a]) => (
+						<div class="problem">
+							<h3>{q}</h3>
+							<p>{a}</p>
+						</div>
+					))}
+				</div>
+			</section>
 
-					<div class="cards">
-						{services.map((s, i) => (
-							<article class="card" data-reveal="up" style={`--d: ${i * 60}ms`}>
-								<p class="card-index">0{i + 1}</p>
-								<h3>{s.k}</h3>
-								<p class="card-body">{s.v}</p>
-								<p class="card-meta">{s.o}</p>
+			<section id="services" class="sec sec-tint" aria-labelledby="h-services">
+				<div class="wrap">
+					<h2 id="h-services" class="sec-title">Services</h2>
+					<div class="groups">
+						{groups.map((g) => (
+							<div class="group">
+								<h3>{g.name}</h3>
+								<p class="group-lead">{g.lead}</p>
+								<dl>
+									{g.items.map(([k, v]) => (
+										<>
+											<dt>{k}</dt>
+											<dd>{v}</dd>
+										</>
+									))}
+								</dl>
+							</div>
+						))}
+					</div>
+				</div>
+			</section>
+
+			<section id="engagements" class="sec wrap" aria-labelledby="h-eng">
+				<h2 id="h-eng" class="sec-title">How we can work together</h2>
+				<div class="models">
+					{models.map(([name, length, body]) => (
+						<div class="model">
+							<h3>{name}</h3>
+							<p class="model-len">{length}</p>
+							<p>{body}</p>
+						</div>
+					))}
+				</div>
+				<ol class="process">
+					<li><strong>Call.</strong> Thirty minutes about the business and what is not working.</li>
+					<li><strong>Proposal.</strong> A short written scope with price and timeline, usually within three days.</li>
+					<li><strong>Delivery.</strong> Weekly progress you can see and click, not status reports.</li>
+					<li><strong>Handover.</strong> Code, access, documentation, and a support window in writing.</li>
+				</ol>
+			</section>
+
+			<section id="work" class="sec sec-tint" aria-labelledby="h-work">
+				<div class="wrap">
+					<h2 id="h-work" class="sec-title">Selected work</h2>
+					<div class="cases">
+						{cases.map((c) => (
+							<article class="case">
+								<p class="case-tag">{c.tag}</p>
+								<h3>{c.title}</h3>
+								<p><span class="lbl">The problem</span>{c.problem}</p>
+								<p><span class="lbl">What was built</span>{c.work}</p>
 							</article>
 						))}
 					</div>
-
-					<div class="also" data-reveal="up">
-						<p class="also-label">Also delivered</p>
-						<ul>
-							{also.map((a) => (
-								<li>{a}</li>
-							))}
-						</ul>
-					</div>
+					<p class="stack">Usually built with TypeScript, React, Next.js, Astro, Node, Python, PostgreSQL, Docker, and Linux servers, chosen for what your team can maintain, not for novelty.</p>
 				</div>
 			</section>
 
-			<section id="approach" class="band">
-				<div class="wrap">
-					<div class="band-head" data-reveal="up">
-						<h2 class="band-title">Approach</h2>
-						<p class="band-note">Boring process. Interesting problems.</p>
-					</div>
-
-					<ol class="steps">
-						{steps.map(([k, v], i) => (
-							<li data-reveal="up" style={`--d: ${i * 60}ms`}>
-								<span class="step-n">0{i + 1}</span>
-								<span class="step-k">{k}</span>
-								<span class="step-v">{v}</span>
-							</li>
-						))}
-					</ol>
+			<section class="sec wrap about" aria-labelledby="h-about">
+				<h2 id="h-about" class="sec-title">Who you will work with</h2>
+				<div class="about-body">
+					<p class="about-big">
+						I am Dimas Putra, an engineer with seven years of building web systems, now consulting independently
+						under MIDS.
+					</p>
+					<p>
+						You talk to the person who scopes the work, writes the code, and answers the phone when something
+						breaks. No account managers, no hand-offs to a team you never met. When a job is bigger than one person,
+						I say so and help you find the right partner.
+					</p>
+					<a class="link" href="/dimas-profile">Engineering profile</a>
 				</div>
 			</section>
 
-			<section id="work" class="band">
-				<div class="wrap">
-					<div class="band-head" data-reveal="up">
-						<h2 class="band-title">Work</h2>
-						<p class="band-note">Selected builds, running in production.</p>
-					</div>
-
-					<div class="rows">
-						{work.map(([tag, title, detail], i) => (
-							<article class="row" data-reveal="up" style={`--d: ${i * 60}ms`}>
-								<span class="row-tag">{tag}</span>
-								<h3 class="row-title">{title}</h3>
-								<p class="row-detail">{detail}</p>
-							</article>
-						))}
-					</div>
-
-					<div class="stack" data-reveal="up">
-						<span class="stack-label">Stack</span>
-						<ul>
-							{stack.map((s) => (
-								<li>{s}</li>
-							))}
-						</ul>
-					</div>
+			<section id="faq" class="sec wrap" aria-labelledby="h-faq">
+				<h2 id="h-faq" class="sec-title">Questions owners ask</h2>
+				<div class="faq">
+					{faqs.map(([q, a]) => (
+						<details>
+							<summary>{q}</summary>
+							<p>{a}</p>
+						</details>
+					))}
 				</div>
 			</section>
 
-			<section id="contact" class="band band-last">
-				<div class="wrap contact-grid">
-					<div data-reveal="up">
-						<h2 class="contact-title">Bring the part that keeps breaking.</h2>
-						<p class="contact-sub">
-							A few lines is enough: what the business does, what is failing, what a fix is worth. If it is not my
-							kind of problem, you will hear that too.
-						</p>
-					</div>
-					<div class="contact-actions" data-reveal="up" style="--d: 80ms">
-						<a class="solid-btn wide" href="mailto:dimasputranugrh@gmail.com?subject=Project%20brief">
-							dimasputranugrh@gmail.com<span class="arr" aria-hidden="true">→</span>
-						</a>
-						<a class="ghost-btn wide" href="/dimas-profile">Engineer profile</a>
+			<section class="contact" aria-labelledby="h-contact">
+				<div class="wrap contact-in">
+					<h2 id="h-contact">Tell me what is slowing the business down.</h2>
+					<p>
+						A few lines is enough: what the company does, what is not working, and when you need it fixed. If it is
+						not something I can help with, I will tell you and point you somewhere useful.
+					</p>
+					<div class="contact-cta">
+						<a class="btn btn-light" href={mail('Consultation request')}>Email {EMAIL}</a>
+						<a class="link link-light" href="https://www.linkedin.com/in/dimasputranugrh/" target="_blank" rel="noreferrer">LinkedIn</a>
 					</div>
 				</div>
 			</section>
 		</main>
 
-		<footer class="foot">
-			<div class="wrap foot-inner">
-				<span class="mark-text">MIDS<span class="accent">//</span>CONS</span>
-				<nav aria-label="Footer links">
-					<a href="mailto:dimasputranugrh@gmail.com">Email</a>
-					<a href="/dimas-profile">Profile</a>
-					<a href="https://www.linkedin.com/in/dimasputranugrh/" target="_blank" rel="noreferrer">LinkedIn</a>
-				</nav>
-				<span class="foot-note">© {new Date().getFullYear()} MIDS CONS</span>
-			</div>
+		<footer class="foot wrap">
+			<span>© {new Date().getFullYear()} MIDS Consulting · Jakarta, Indonesia</span>
+			<nav aria-label="Footer links">
+				<a href={`mailto:${EMAIL}`}>Email</a>
+				<a href="/dimas-profile">Profile</a>
+				<a href="https://www.linkedin.com/in/dimasputranugrh/" target="_blank" rel="noreferrer">LinkedIn</a>
+			</nav>
 		</footer>
 	</div>
 
-	<script src="../scripts/landing.ts"></script>
-
 	<style>
 		.site {
-			--bg: #0b1220;
-			--surface: rgba(255, 255, 255, 0.024);
-			--surface-2: rgba(255, 255, 255, 0.05);
-			--line: rgba(255, 255, 255, 0.1);
-			--line-soft: rgba(255, 255, 255, 0.06);
-			--fg: #eef3f9;
-			--fg-2: #b4c2d2;
-			--fg-3: #8b9cae;
-			--acc: #5b9dff;
-			background: var(--bg);
-			color: var(--fg);
-			font-family: var(--font-sans);
-			letter-spacing: -0.011em;
+			--paper: #f7f5f0;
+			--tint: #eeebe3;
+			--ink: #1b1f24;
+			--ink-2: #4a5059;
+			--rule: #d9d4c8;
+			--navy: #14325c;
+			--navy-2: #0e2443;
+			background: var(--paper);
+			color: var(--ink);
+			font-family: 'Instrument Sans Variable', system-ui, sans-serif;
+			font-size: 17px;
+			line-height: 1.6;
 			min-height: 100dvh;
-			transition: background-color 220ms ease, color 220ms ease;
 		}
-
-		:global(html[data-theme='light']) .site {
-			--bg: #e4eefa;
-			--surface: rgba(255, 255, 255, 0.62);
-			--surface-2: rgba(255, 255, 255, 0.85);
-			--line: rgba(11, 26, 44, 0.16);
-			--line-soft: rgba(11, 26, 44, 0.09);
-			--fg: #08182b;
-			--fg-2: #33475e;
-			--fg-3: #4e6478;
-			--acc: #1d6fe8;
-		}
-
-		:global(html[data-theme='light']) .solid-btn {
-			background: #0a1c30;
-			border-color: #0a1c30;
-			color: #e4eefa;
-		}
-
-		/* page ground follows the theme, so overscroll never flashes the old paper */
-		:global(html[data-theme='light']) body {
-			background-color: #e4eefa;
-		}
-
-		:global(html[data-theme='dark']) body {
-			background-color: #0b1220;
-		}
-
-		.wrap {
-			width: 100%;
-			max-width: 1180px;
-			margin-inline: auto;
-			padding-inline: 1.5rem;
-		}
-
-		@media (min-width: 1024px) {
-			.wrap {
-				padding-inline: 2.5rem;
-			}
-		}
-
-		.accent {
-			color: var(--acc);
-		}
-
-		/* utility strip */
-		.utility {
-			border-bottom: 1px solid var(--line-soft);
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.utility-inner {
-			display: flex;
-			height: 34px;
-			align-items: center;
-			justify-content: space-between;
-			gap: 1rem;
-		}
-
-		.utility-mid {
-			display: none;
-		}
-
-		@media (min-width: 768px) {
-			.utility-mid {
-				display: block;
-			}
-		}
+		.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 28px; }
+		.skip { position: absolute; left: -999px; }
+		.skip:focus { left: 16px; top: 16px; z-index: 50; background: var(--ink); color: #fff; padding: 8px 14px; }
+		a { color: inherit; }
+		:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+		h1, h2, .about-big, .contact h2, .brand { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
 
 		/* header */
-		.bar {
-			position: sticky;
-			top: 0;
-			z-index: 40;
-			background: var(--bg);
-			border-bottom: 1px solid transparent;
-			transition: border-color 250ms ease;
-		}
+		.top { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 20; }
+		.top-in { display: flex; align-items: center; gap: 32px; height: 68px; }
+		.brand { font-size: 26px; text-decoration: none; letter-spacing: -0.01em; }
+		.brand span { font-style: italic; color: var(--navy); }
+		.top nav { display: flex; gap: 26px; margin-left: auto; font-size: 15px; }
+		.top nav a { text-decoration: none; color: var(--ink-2); }
+		.top nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
-		.bar.is-scrolled {
-			border-bottom-color: var(--line);
-		}
-
-		.bar-inner {
-			display: flex;
-			height: 64px;
-			align-items: center;
-			justify-content: space-between;
-			gap: 1.5rem;
-		}
-
-		.mark {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.65rem;
-			color: var(--fg);
-			text-decoration: none;
-		}
-
-		.mark-block {
-			width: 14px;
-			height: 14px;
-			background: var(--acc);
-		}
-
-		.mark-text {
-			font-family: var(--font-mono);
-			font-size: 13px;
-			font-weight: 500;
-			letter-spacing: 0.04em;
-		}
-
-		.nav {
-			display: none;
-			align-items: center;
-			gap: 1.6rem;
-			font-size: 13px;
-			color: var(--fg-2);
-		}
-
-		@media (min-width: 900px) {
-			.nav {
-				display: flex;
-			}
-		}
-
-		.nav a {
-			transition: color 160ms ease;
-		}
-
-		.nav a:hover {
-			color: var(--fg);
-		}
-
-		.nav-aux {
-			color: var(--fg-3);
-		}
-
-		.bar-actions {
-			display: flex;
-			align-items: center;
-			gap: 0.5rem;
-		}
-
-		/* buttons */
-		.solid-btn,
-		.ghost-btn {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			gap: 0.55rem;
-			height: 38px;
-			padding: 0 0.95rem;
-			border-radius: 3px;
-			font-size: 13px;
-			font-weight: 500;
-			letter-spacing: -0.005em;
-			transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
-		}
-
-		.solid-btn {
-			background: var(--fg);
-			color: #0a0a0b;
-			border: 1px solid var(--fg);
-		}
-
-		.solid-btn:hover {
-			background: var(--acc);
-			border-color: var(--acc);
-			color: #fff;
-		}
-
-		.ghost-btn {
-			background: var(--surface);
-			color: var(--fg-2);
-			border: 1px solid var(--line);
-		}
-
-		.ghost-btn:hover {
-			background: var(--surface-2);
-			color: var(--fg);
-		}
-
-		.ghost-btn.square {
-			width: 38px;
-			height: 38px;
-			padding: 0;
-		}
-
-		.arr {
-			font-size: 12px;
-			transition: transform 160ms ease;
-		}
-
-		.solid-btn:hover .arr {
-			transform: translateX(2px);
-		}
-
-		.wide {
-			width: 100%;
-		}
+		.btn { display: inline-block; background: var(--navy); color: #fff; text-decoration: none; font-weight: 600;
+			padding: 14px 22px; border-radius: 4px; font-size: 16px; transition: background 150ms; }
+		.btn:hover { background: var(--navy-2); }
+		.btn-sm { padding: 9px 16px; font-size: 14px; }
+		.btn-light { background: #fff; color: var(--navy); }
+		.btn-light:hover { background: #e9edf3; }
+		.link { font-weight: 600; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+		.link-light { color: #fff; }
 
 		/* hero */
-		.hero {
-			padding-block: clamp(3.5rem, 7vw, 6.5rem) clamp(2.5rem, 5vw, 4.5rem);
-			border-bottom: 1px solid var(--line-soft);
-		}
-
-		.hero-grid {
-			display: grid;
-			gap: clamp(2.5rem, 5vw, 4.5rem);
-			grid-template-columns: 1fr;
-		}
-
-		@media (min-width: 960px) {
-			.hero-grid {
-				grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
-				align-items: start;
-			}
-		}
-
-		.status {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.55rem;
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.18em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.pulse {
-			width: 6px;
-			height: 6px;
-			border-radius: 999px;
-			background: var(--acc);
-			box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 60%, transparent);
-			animation: pulse 2.6s ease-out infinite;
-		}
-
-		@keyframes pulse {
-			0% {
-				box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 55%, transparent);
-			}
-			70% {
-				box-shadow: 0 0 0 7px transparent;
-			}
-			100% {
-				box-shadow: 0 0 0 0 transparent;
-			}
-		}
-
-		@media (prefers-reduced-motion: reduce) {
-			.pulse {
-				animation: none;
-			}
-		}
-
-		.hero-title {
-			margin-top: 1.5rem;
-			font-family: var(--font-sans);
-			font-size: clamp(2.3rem, 5.6vw, 4rem);
-			font-weight: 500;
-			line-height: 1.02;
-			letter-spacing: -0.035em;
-			max-width: 20ch;
-			text-wrap: balance;
-		}
-
-		.hero-sub {
-			margin-top: 1.4rem;
-			max-width: 54ch;
-			font-size: clamp(0.98rem, 1.4vw, 1.08rem);
-			line-height: 1.7;
-			color: var(--fg-2);
-		}
-
-		.cta-row {
-			margin-top: 2rem;
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.6rem;
-		}
-
-		/* spec panel */
-		.spec {
-			margin-top: 2.1rem;
-			border: 1px solid var(--line);
-			background: var(--surface);
-			border-radius: 4px;
-			font-family: var(--font-mono);
-			font-size: 11px;
-		}
-
-		.spec-head,
-		.spec-foot {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			padding: 0.7rem 0.95rem;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.spec-head {
-			border-bottom: 1px solid var(--line-soft);
-		}
-
-		.spec-id {
-			color: color-mix(in srgb, var(--fg-3) 70%, transparent);
-		}
-
-		.spec dl {
-			margin: 0;
-		}
-
-		.spec-row {
-			display: flex;
-			align-items: baseline;
-			justify-content: space-between;
-			gap: 1rem;
-			padding: 0.62rem 0.95rem;
-			border-bottom: 1px solid var(--line-soft);
-		}
-
-		.spec-row dt {
-			letter-spacing: 0.12em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.spec-row dd {
-			margin: 0;
-			color: var(--fg-2);
-			text-align: right;
-		}
-
-		.spec-foot {
-			gap: 0.5rem;
-			justify-content: flex-start;
-			color: var(--fg-3);
-			border-top: 1px solid var(--line-soft);
-		}
-
-		.spec-foot .dot {
-			width: 5px;
-			height: 5px;
-			background: var(--acc);
-			border-radius: 999px;
-		}
-
-		/* bands */
-		.band {
-			padding-block: clamp(3rem, 6vw, 5rem);
-			border-bottom: 1px solid var(--line-soft);
-		}
-
-		.band-last {
-			border-bottom: 0;
-		}
-
-		.band-head {
-			display: flex;
-			align-items: baseline;
-			justify-content: space-between;
-			gap: 2rem;
-			flex-wrap: wrap;
-			padding-bottom: 1.5rem;
-		}
-
-		.band-title {
-			font-family: var(--font-mono);
-			font-size: 11px;
-			font-weight: 500;
-			letter-spacing: 0.2em;
-			text-transform: uppercase;
-			color: var(--fg);
-		}
-
-		.band-note {
-			font-size: 13px;
-			color: var(--fg-3);
-		}
-
-		/* service cards */
-		.cards {
-			display: grid;
-			grid-template-columns: 1fr;
-			border-top: 1px solid var(--line);
-		}
-
-		@media (min-width: 768px) {
-			.cards {
-				grid-template-columns: 1fr 1fr;
-			}
-		}
-
-		.card {
-			padding: 1.9rem 1.6rem 1.9rem 0;
-			border-bottom: 1px solid var(--line);
-			transition: background-color 200ms ease;
-		}
-
-		@media (min-width: 768px) {
-			.card {
-				padding: 2.2rem 2rem 2.2rem 0;
-			}
-
-			.card:nth-child(odd) {
-				padding-right: 2.5rem;
-				border-right: 1px solid var(--line);
-			}
-
-			.card:nth-child(even) {
-				padding-left: 2.5rem;
-			}
-		}
-
-		.card:hover {
-			background: var(--surface);
-		}
-
-		.card-index {
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.18em;
-			color: var(--acc);
-		}
-
-		.card h3 {
-			margin-top: 0.9rem;
-			font-family: var(--font-sans);
-			font-size: 1.15rem;
-			font-weight: 500;
-			letter-spacing: -0.02em;
-			color: var(--fg);
-		}
-
-		.card-body {
-			margin-top: 0.7rem;
-			max-width: 42ch;
-			font-size: 14px;
-			line-height: 1.65;
-			color: var(--fg-2);
-		}
-
-		.card-meta {
-			margin-top: 1.2rem;
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.12em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.also {
-			margin-top: 2.5rem;
-			display: grid;
-			gap: 0.9rem;
-		}
-
-		@media (min-width: 900px) {
-			.also {
-				grid-template-columns: 8rem minmax(0, 1fr);
-				gap: 2rem;
-			}
-		}
-
-		.also-label {
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.18em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.also ul {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.3rem 0.75rem;
-			margin: 0;
-			padding: 0;
-			list-style: none;
-			font-size: 13px;
-			color: var(--fg-2);
-		}
-
-		.also li {
-			border: 1px solid var(--line-soft);
-			padding: 0.2rem 0.55rem;
-			border-radius: 2px;
-		}
-
-		/* steps */
-		.steps {
-			border-top: 1px solid var(--line);
-			counter-reset: step;
-		}
-
-		.steps li {
-			display: grid;
-			grid-template-columns: 2.5rem 1fr;
-			gap: 0.4rem 1rem;
-			padding: 1.4rem 0;
-			border-bottom: 1px solid var(--line-soft);
-		}
-
-		@media (min-width: 768px) {
-			.steps li {
-				grid-template-columns: 4rem 12rem minmax(0, 1fr);
-				align-items: baseline;
-				gap: 2rem;
-				padding: 1.6rem 0;
-			}
-		}
-
-		.step-n {
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.18em;
-			color: var(--acc);
-		}
-
-		.step-k {
-			font-size: 15px;
-			font-weight: 500;
-			letter-spacing: -0.015em;
-		}
-
-		.step-v {
-			font-size: 14px;
-			line-height: 1.65;
-			color: var(--fg-2);
-			max-width: 62ch;
-		}
-
-		/* work rows */
-		.rows {
-			border-top: 1px solid var(--line);
-		}
-
-		.row {
-			display: grid;
-			grid-template-columns: 1fr;
-			gap: 0.4rem;
-			padding: 1.5rem 0;
-			border-bottom: 1px solid var(--line-soft);
-			transition: padding-left 200ms ease, background-color 200ms ease;
-		}
-
-		@media (min-width: 900px) {
-			.row {
-				grid-template-columns: 8rem 22rem minmax(0, 1fr);
-				align-items: baseline;
-				gap: 2rem;
-			}
-
-			.row:hover {
-				background: var(--surface);
-				padding-left: 0.75rem;
-			}
-		}
-
-		.row-tag {
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.18em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.row-title {
-			font-size: 15px;
-			font-weight: 500;
-			letter-spacing: -0.015em;
-		}
-
-		.row-detail {
-			font-size: 14px;
-			line-height: 1.65;
-			color: var(--fg-2);
-		}
-
-		/* stack */
-		.stack {
-			margin-top: 2.5rem;
-			display: grid;
-			gap: 1rem;
-		}
-
-		@media (min-width: 768px) {
-			.stack {
-				grid-template-columns: 8rem minmax(0, 1fr);
-				gap: 2rem;
-			}
-		}
-
-		.stack-label {
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.18em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.stack ul {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.35rem 0.9rem;
-			margin: 0;
-			padding: 0;
-			list-style: none;
-			font-family: var(--font-mono);
-			font-size: 11px;
-			letter-spacing: 0.06em;
-			color: var(--fg-2);
-		}
-
-		.stack li + li::before {
-			content: '·';
-			margin-right: 0.9rem;
-			color: var(--fg-3);
-		}
-
-		/* contact */
-		.contact-grid {
-			display: grid;
-			gap: 2.5rem;
-			grid-template-columns: 1fr;
-		}
-
-		@media (min-width: 960px) {
-			.contact-grid {
-				grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
-				align-items: end;
-				gap: 4rem;
-			}
-		}
-
-		.contact-title {
-			font-family: var(--font-sans);
-			font-size: clamp(1.9rem, 4vw, 2.9rem);
-			font-weight: 500;
-			line-height: 1.05;
-			letter-spacing: -0.032em;
-			max-width: 22ch;
-			text-wrap: balance;
-		}
-
-		.contact-sub {
-			margin-top: 1.1rem;
-			max-width: 52ch;
-			font-size: 14px;
-			line-height: 1.7;
-			color: var(--fg-2);
-		}
-
-		.contact-actions {
-			display: grid;
-			gap: 0.55rem;
-		}
-
-		/* footer */
-		.foot {
-			border-top: 1px solid var(--line);
-			padding-block: 1.6rem;
-		}
-
-		.foot-inner {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			justify-content: space-between;
-			gap: 1rem;
-			font-family: var(--font-mono);
-			font-size: 10px;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-			color: var(--fg-3);
-		}
-
-		.foot nav {
-			display: flex;
-			gap: 1.25rem;
-		}
-
-		.foot a:hover {
-			color: var(--fg);
-		}
-
-		.skip {
-			position: absolute;
-			left: -9999px;
-		}
-
-		/* ponytail: no-JS fallback. Reveal-on-scroll hides content; without JS it must stay visible. */
-		:global(html:not(.js) [data-reveal]) {
-			opacity: 1 !important;
-			transform: none !important;
+		.hero { padding-top: 96px; padding-bottom: 88px; }
+		.kicker { color: var(--navy); font-weight: 600; font-size: 15px; margin: 0 0 22px; }
+		.hero h1 { font-size: clamp(42px, 6.4vw, 82px); line-height: 1.02; letter-spacing: -0.02em; margin: 0; max-width: 19ch; }
+		.hero-foot { display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; margin-top: 48px; padding-top: 32px;
+			border-top: 1px solid var(--rule); align-items: start; }
+		.lede { font-size: 19px; color: var(--ink-2); margin: 0; max-width: 54ch; }
+		.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+		.small { width: 100%; margin: 0; font-size: 14px; color: var(--ink-2); }
+
+		/* sections */
+		.sec { padding-top: 88px; padding-bottom: 88px; }
+		.sec-tint { background: var(--tint); }
+		.sec-title { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; margin: 0 0 40px; letter-spacing: -0.01em; }
+		h3 { font-family: 'Instrument Sans Variable', system-ui, sans-serif; font-size: 19px; line-height: 1.35; margin: 0 0 8px; font-weight: 600; letter-spacing: -0.005em; }
+
+		.problems { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+		.problem { padding: 26px 0; border-top: 1px solid var(--rule); }
+		.problem p { margin: 0; color: var(--ink-2); }
+
+		.groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+		.group > h3 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 30px; margin: 0; }
+		.group-lead { margin: 2px 0 18px; color: var(--navy); font-style: italic; }
+		.group dl { margin: 0; }
+		.group dt { font-weight: 600; padding-top: 16px; border-top: 1px solid var(--rule); }
+		.group dd { margin: 4px 0 16px; color: var(--ink-2); font-size: 16px; }
+
+		.models { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+		.model { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 26px 26px 22px; }
+		.model h3 { margin: 0; }
+		.model-len { margin: 2px 0 12px; font-size: 14px; color: var(--navy); font-weight: 600; }
+		.model p:last-child { margin: 0; color: var(--ink-2); font-size: 16px; }
+		.process { list-style: none; counter-reset: s; padding: 0; margin: 48px 0 0; display: grid;
+			grid-template-columns: repeat(4, 1fr); gap: 24px; }
+		.process li { counter-increment: s; font-size: 16px; color: var(--ink-2); border-top: 2px solid var(--ink); padding-top: 14px; }
+		.process li::before { content: counter(s) '. '; font-weight: 600; color: var(--ink); }
+		.process strong { color: var(--ink); }
+
+		.cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+		.case { border-top: 2px solid var(--ink); padding-top: 18px; }
+		.case-tag { margin: 0 0 6px; font-size: 14px; color: var(--navy); font-weight: 600; }
+		.case p { margin: 0 0 12px; font-size: 16px; color: var(--ink-2); }
+		.lbl { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+		.stack { margin: 40px 0 0; max-width: 70ch; color: var(--ink-2); font-size: 16px; }
+
+		.about { display: grid; grid-template-columns: 1fr 1.6fr; gap: 56px; }
+		.about .sec-title { margin: 0; }
+		.about-big { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.25; margin: 0 0 20px; }
+		.about-body p:not(.about-big) { color: var(--ink-2); max-width: 60ch; margin: 0 0 20px; }
+
+		.faq { border-bottom: 1px solid var(--rule); max-width: 820px; }
+		.faq details { border-top: 1px solid var(--rule); }
+		.faq summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-weight: 600; font-size: 18px; position: relative; }
+		.faq summary::-webkit-details-marker { display: none; }
+		.faq summary::after { content: '+'; position: absolute; right: 4px; top: 16px; font-size: 24px; font-weight: 400; color: var(--navy); }
+		.faq details[open] summary::after { content: '–'; }
+		.faq details p { margin: 0 0 22px; color: var(--ink-2); max-width: 64ch; }
+
+		.contact { background: var(--navy); color: #fff; padding: 96px 0; }
+		.contact h2 { font-size: clamp(36px, 4.8vw, 62px); line-height: 1.05; margin: 0 0 20px; max-width: 18ch; }
+		.contact p { color: #c9d4e4; max-width: 58ch; margin: 0 0 32px; font-size: 18px; }
+		.contact-cta { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
+
+		.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 28px; padding-bottom: 36px;
+			font-size: 14px; color: var(--ink-2); }
+		.foot nav { display: flex; gap: 20px; }
+
+		@media (max-width: 900px) {
+			.top nav { display: none; }
+			.top-in { justify-content: space-between; }
+			.hero { padding-top: 56px; padding-bottom: 56px; }
+			.hero-foot, .problems, .groups, .models, .cases, .about { grid-template-columns: 1fr; gap: 28px; }
+			.process { grid-template-columns: 1fr 1fr; }
+			.sec { padding-top: 60px; padding-bottom: 60px; }
+			.problems { gap: 0; }
+		}
+		@media (max-width: 520px) {
+			.wrap { padding-inline: 20px; }
+			.process { grid-template-columns: 1fr; }
+			.hero-cta .btn { width: 100%; text-align: center; }
 		}
 	</style>
 </Layout>
